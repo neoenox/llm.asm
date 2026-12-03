@@ -41,7 +41,7 @@ ALLOWLIST_DUPLICATE_PAIRS = {
     ),
     (
         "00-engine/kernels/sm86/multi-arch/base_kernels/q4k/kernels_q4k_dp4a_sm86.asm",
-        "00-engine/kernels/sm86/qwen35-moe/base_kernels/q4k/kernels_q4k_dp4a_sm86.asm",
+        "00-engine/kernels/sm86/qwen35-moe/base_kernels/kernels_q4k_dp4a_sm86.asm",
     ),
 }
 
