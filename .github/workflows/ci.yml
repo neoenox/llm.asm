@@ -67,6 +67,15 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends nasm binutils python3
+      - name: Build nvdisasm (SASS disassembler, not in Ubuntu's nasm package)
+        run: |
+          cd /tmp
+          wget -q https://www.nasm.us/pub/nasm/releasebuilds/2.16.01/nasm-2.16.01.tar.xz
+          tar xf nasm-2.16.01.tar.xz && cd nasm-2.16.01
+          ./configure --prefix=/usr/local
+          make -j"$(nproc)"
+          sudo make install
+          command -v nvdisasm
       - name: SM86 dense engine + CPU tests
         run: |
           make -C 00-engine/kernels/sm86/dense
