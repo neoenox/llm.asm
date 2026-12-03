@@ -34,6 +34,8 @@ jobs:
         run: make all
       - name: make check-all
         run: make check-all
+      - name: Architecture entropy gate
+        run: make arch-check
       - name: Build Phase 6 (06-zero-app-os, pure NASM)
         run: |
           make -C 06-zero-app-os

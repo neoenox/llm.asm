@@ -153,7 +153,7 @@ TRAIN_OBJS := \
 	$(TRAIN_BUILD)/tui.o \
 	$(TRAIN_BUILD)/main.o
 
-.PHONY: all inference test-math test-q4 check os os-qwen35 os-check os-iso os-iso-dual os-run isa-check train train-check check-all export-check pretok-check clean
+.PHONY: all inference test-math test-q4 check os os-qwen35 os-check os-iso os-iso-dual os-run isa-check train train-check check-all export-check pretok-check arch-check clean
 
 all: inference $(TEST) os train
 
@@ -214,7 +214,7 @@ $(OS_BUILD):
 $(OS_BUILD)/%.o: $(P2_DIR)/%.asm $(P2_DIR)/os_constants.inc $(SHARED_DIR)/constants.inc $(SHARED_DIR)/isa.inc $(SHARED_DIR)/sse2_compat.inc $(FAST_Q8_STAMP) | $(OS_BUILD)
 	$(NASM) $(OS_AFLAGS) $< -o $@
 
-$(OS_BUILD)/fbcon.o: $(P2_DIR)/font8x8.inc
+$(OS_BUILD)/fbcon.o: $(SHARED_DIR)/font8x8.inc
 
 $(OS_BUILD)/kernel.o: $(CHAT_SESSIONS_STAMP)
 
@@ -309,7 +309,10 @@ train-check: $(TRAIN_TARGET)
 	readelf -S $(TRAIN_TARGET)
 	wc -l $(P3_DIR)/*.asm $(P3_DIR)/*.inc
 
-check-all: check os-check train-check
+check-all: check os-check train-check arch-check
+
+arch-check:
+	python3 scripts/check_arch.py
 
 # Exporter on fabricated checkpoints (no real weights): single file vs shards,
 # tied lm_head.weight, untied lm_head (offset 112), engine loads the result.

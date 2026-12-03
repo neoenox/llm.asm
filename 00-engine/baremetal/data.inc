@@ -20,7 +20,7 @@ gdtr: dw 39
 idtr: dw 4095
     dq 0
 font:
-%include "font8x8.inc"
+%include "../../shared/font8x8.inc"
 welcome: db `M0 EFI x64 / boot-device filesystem\r\n`,0
 failure: db `M0 ERROR `,0
 survived: db `ExitBootServices OK / private stack GDT IDT CR3 active`,0
