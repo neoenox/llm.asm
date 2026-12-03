@@ -53,6 +53,42 @@ jobs:
           grub-file --is-x86-multiboot 06-zero-app-os/build/zero-app-os.elf
           echo "multiboot headers OK"
 
+  # 00-engine GPU kernels/runtime: assemble+link every target that needs no
+  # model file, GSP firmware, or NVIDIA kernel sources, then run the CPU-only
+  # test suites. baremetal/BOOTX64.EFI is intentionally excluded (needs
+  # .asmbin model + firmware + kernel sources).
+  engine:
+    name: 00-engine build + CPU tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends nasm binutils python3
+      - name: SM86 dense engine + CPU tests
+        run: |
+          make -C 00-engine/kernels/sm86/dense
+          make -C 00-engine/kernels/sm86/dense test-gguf-cpu test-sampling
+      - name: SM86 multi-arch engine + SASS audit
+        run: |
+          make -C 00-engine/kernels/sm86/multi-arch
+          make -C 00-engine/kernels/sm86/multi-arch audit
+      - name: Qwen3.5 MoE engine + SASS verify
+        run: make -C 00-engine/kernels/sm86/qwen35-moe verify
+      - name: Scheduler unit + differential tests
+        run: make -C 00-engine/runtime/scheduler test
+      - name: HTTP server build + mock loopback tests
+        run: |
+          make -C 00-engine/runtime/http-server
+          python3 00-engine/runtime/http-server/test_server.py \
+            00-engine/runtime/http-server/build/asm-llm-server
+      - name: CLI build
+        run: make -C 00-engine/runtime/cli
+      - name: Legacy boot-iso kernel build
+        run: make -C 00-engine/baremetal/boot-legacy/boot-iso
+
   # Boot the bare-metal OS in QEMU with KVM and check the serial output.
   # Default: Qwen3-0.6B. Qwen3-1.7B is added only for a manual workflow_dispatch run.
   smoke:
